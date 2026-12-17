@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    environment {
+        SE_CACHE_PATH = "${WORKSPACE}\\target\\selenium-cache"
+    }
+
     stages {
         stage('Checkout from GitHub') {
             steps {

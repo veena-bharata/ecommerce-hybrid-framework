@@ -7,6 +7,7 @@ import org.openqa.selenium.chrome.ChromeOptions;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
 
+import java.io.File;
 import java.time.Duration;
 
 public class BaseTest {
@@ -18,6 +19,11 @@ public class BaseTest {
 
     @BeforeMethod
     public void setUp() {
+        // Force Selenium Manager to cache chromedriver inside the writable project target folder
+        File cacheDir = new File("target/selenium-cache");
+        cacheDir.mkdirs();
+        System.setProperty("se.cache.path", cacheDir.getAbsolutePath());
+
         ChromeOptions options = new ChromeOptions();
         if (Boolean.parseBoolean(ConfigReader.get("headless"))) {
             options.addArguments("--headless=new");
