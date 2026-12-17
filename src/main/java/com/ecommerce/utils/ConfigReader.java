@@ -8,7 +8,7 @@ public class ConfigReader {
     private static Properties properties;
 
     static {
-        try (FileInputStream fis = new FileInputStream("src/test/resources/config.properties")) {
+        try (FileInputStream fis = new FileInputStream("src/main/resources/config.properties")) {
             properties = new Properties();
             properties.load(fis);
         } catch (IOException e) {
