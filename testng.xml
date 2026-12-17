@@ -1,0 +1,11 @@
+<!DOCTYPE suite SYSTEM "https://testng.org">
+<suite name="Ecommerce Hybrid Suite" parallel="false">
+    <listeners>
+        <listener class-name="com.ecommerce.utils.TestListener"/>
+    </listeners>
+    <test name="E2E UI and API Tests">
+        <classes>
+            <class name="com.ecommerce.tests.EcommerceE2ETest"/>
+        </classes>
+    </test>
+</suite>
