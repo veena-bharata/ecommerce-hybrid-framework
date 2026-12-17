@@ -19,7 +19,7 @@ pipeline {
         always {
             junit '**/target/surefire-reports/*.xml'
             publishHTML(target: [
-                allowMissing: false,
+                allowMissing: true,
                 alwaysLinkToLastBuild: true,
                 keepAll: true,
                 reportDir: 'reports',
