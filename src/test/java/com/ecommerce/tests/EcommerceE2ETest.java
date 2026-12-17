@@ -12,24 +12,41 @@ import org.testng.annotations.*;
 
 public class EcommerceE2ETest extends BaseTest {
 
-    private String dynamicEmail;
-    private final String password = "Password@123";
-    private final String userName = "AutoQAUser";
+    private String activeEmail;
+    private String activePassword;
+    private String activeUserName;
+    private boolean createdViaApi = false;
 
     @BeforeClass
     public void apiSetupUser() {
-        // API pre-test data setup: creates a fresh user before UI tests run
-        dynamicEmail = "qa_" + System.currentTimeMillis() + "@testmail.com";
-        UserApiHelper.createTestUser(userName, dynamicEmail, password);
+        String dynamicEmail = "qa_" + System.currentTimeMillis() + "@testmail.com";
+        String dynamicPassword = "Password@123";
+        String dynamicName = "AutoQAUser";
+
+        // 1. Pre-test API verification & dynamic user setup
+        UserApiHelper.fetchSampleProductFromApi();
+        createdViaApi = UserApiHelper.createTestUserWithRetry(dynamicName, dynamicEmail, dynamicPassword);
+
+        if (createdViaApi) {
+            activeEmail = dynamicEmail;
+            activePassword = dynamicPassword;
+            activeUserName = dynamicName;
+        } else {
+            // Fallback to Config.properties user if demo server API is under 503 load
+            System.out.println("API under 503 load; using fallback credentials from Config.properties");
+            activeEmail = ConfigReader.get("fallbackEmail");
+            activePassword = ConfigReader.get("fallbackPassword");
+            activeUserName = ConfigReader.get("fallbackUserName");
+        }
     }
 
-    @Test(priority = 1, description = "Verify UI Login using credentials created via API")
+    @Test(priority = 1, description = "Verify UI Login using API/Config credentials")
     public void verifyUserLoginWithApiCreatedCredentials() {
         HomePage homePage = new HomePage(getDriver());
         LoginPage loginPage = homePage.clickSignupLogin();
-        homePage = loginPage.login(dynamicEmail, password);
+        homePage = loginPage.login(activeEmail, activePassword);
 
-        Assert.assertTrue(homePage.getLoggedInUserText().contains(userName),
+        Assert.assertTrue(homePage.getLoggedInUserText().contains(activeUserName),
                 "Logged-in username did not match!");
     }
 
@@ -50,7 +67,8 @@ public class EcommerceE2ETest extends BaseTest {
 
     @AfterClass(alwaysRun = true)
     public void apiCleanupUser() {
-        // Clean up test user via API
-        UserApiHelper.deleteTestUser(dynamicEmail, password);
+        if (createdViaApi) {
+            UserApiHelper.deleteTestUser(activeEmail, activePassword);
+        }
     }
 }
