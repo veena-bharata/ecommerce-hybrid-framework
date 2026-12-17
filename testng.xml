@@ -1,9 +1,25 @@
 <!DOCTYPE suite SYSTEM "https://testng.org">
-<suite name="Ecommerce Hybrid Suite" parallel="false">
+<suite name="Ecommerce Cross-Browser &amp; API Suite" parallel="tests" thread-count="3">
     <listeners>
         <listener class-name="com.ecommerce.utils.TestListener"/>
     </listeners>
-    <test name="E2E UI and API Tests">
+
+    <test name="REST Assured API Suite">
+        <parameter name="browser" value="API"/>
+        <classes>
+            <class name="com.ecommerce.tests.EcommerceApiTest"/>
+        </classes>
+    </test>
+
+    <test name="Chrome E2E Tests">
+        <parameter name="browser" value="chrome"/>
+        <classes>
+            <class name="com.ecommerce.tests.EcommerceE2ETest"/>
+        </classes>
+    </test>
+
+    <test name="Edge E2E Tests">
+        <parameter name="browser" value="edge"/>
         <classes>
             <class name="com.ecommerce.tests.EcommerceE2ETest"/>
         </classes>
